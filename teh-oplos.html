@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Toko Teh Oplos</title>
+<style>
+  body { font-family: sans-serif; margin: 20px; }
+  .produk-container { display: flex; gap: 20px; }
+  .produk-card { border:1px solid #ccc; padding:10px; width:180px; border-radius:6px; }
+  .produk-card img { width:100%; border-radius:6px; }
+  .checkout-box { margin-top:20px; padding:15px; border:1px solid #888; border-radius:6px; width:380px; }
+  button { cursor:pointer; padding:6px 10px; }
+  input[type="number"] { width:50px; }
+  textarea { width:100%; height:60px; resize:none; }
+</style>
+</head>
+<body>
+
+<h2>Teh Oplos Kemuning 4</h2>
+
+<div class="produk-container">
+  <div class="produk-card">
+    <img src="https://tehoploskasegaran.com/wp-content/uploads/2025/02/makanan-peneman-es-teh-oplos.webp">
+    <h4>Teh Oplos Original</h4>
+    <p>Rp 5.000</p>
+    <input id="qty1" type="number" min="1" value="1">
+    <button onclick="tambah('Teh Oplos Original', 5000, 'qty1')">Tambah</button>
+  </div>
+
+  <div class="produk-card">
+    <img src="https://tehoploskasegaran.com/wp-content/uploads/2025/09/varian-baru-teh-oplos-creamy.webp">
+    <h4>Teh Oplos Creamy</h4>
+    <p>Rp 10.000</p>
+    <input id="qty2" type="number" min="1" value="1">
+    <button onclick="tambah('Teh Oplos Susu', 10000, 'qty2')">Tambah</button>
+  </div>
+</div>
+
+<div class="checkout-box">
+  <h3>Keranjang</h3>
+  <div id="keranjang"></div>
+  <hr>
+
+  <label>Pengiriman:</label><br>
+  <select id="pengiriman">
+    <option value="ambil">Ambil Sendiri</option>
+    <option value="antar">Diantar</option>
+  </select><br><br>
+
+  <label>Metode Bayar:</label><br>
+  <select id="bayar">
+    <option value="cod">COD</option>
+    <option value="transfer">Transfer</option>
+  </select><br><br>
+
+  <label>Alamat Pembeli (jika diantar):</label><br>
+  <textarea id="alamat" placeholder="Tuliskan alamat lengkap"></textarea><br>
+
+  <button onclick="checkout()">Checkout</button>
+
+  <div id="hasil" style="margin-top:10px; font-weight:bold;"></div>
+</div>
+
+<script>
+  let cart = [];
+
+  function tambah(nama, harga, qtyId) {
+    let qty = parseInt(document.getElementById(qtyId).value) || 1;
+    cart.push({ nama, harga, qty });
+    renderKeranjang();
+  }
+
+  function renderKeranjang() {
+    const div = document.getElementById("keranjang");
+    div.innerHTML = "";
+    let total = 0;
+
+    cart.forEach(item => {
+      let subtotal = item.harga * item.qty;
+      total += subtotal;
+      div.innerHTML += `${item.nama} x ${item.qty} — Rp ${subtotal.toLocaleString()}<br>`;
+    });
+
+    div.innerHTML += `<br>Total: Rp ${total.toLocaleString()}`;
+  }
+
+  function checkout() {
+    if (cart.length === 0) {
+      alert("Keranjang masih kosong");
+      return;
+    }
+
+    let pengiriman = document.getElementById("pengiriman").value;
+    let bayar = document.getElementById("bayar").value;
+    let alamat = document.getElementById("alamat").value.trim();
+
+    if (pengiriman === "antar" && alamat === "") {
+      alert("Alamat wajib diisi untuk pengantaran.");
+      return;
+    }
+
+    let teks = `Pesanan diproses!\nMode: ${pengiriman === "antar" ? "Diantar" : "Ambil Sendiri"}\nBayar: ${bayar === "cod" ? "COD" : "Transfer"}`;
+
+    if (pengiriman === "antar") {
+      teks += `\nAlamat: ${alamat}`;
+    }
+
+    document.getElementById("hasil").innerText = teks;
+  }
+</script>
+
+</body>
+</html>
